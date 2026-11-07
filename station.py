@@ -20,13 +20,14 @@ class Station:
 
     def is_interchange(self) -> bool:
         """Check if the station is an interchange station."""
+        return len(self.interchange_lines) > 1
 
-    def distance_to(self, other_station) -> float:
+    def distance_to(self, station) -> float:
         """Calculate the distance to another station."""
         # Using the haversine formula for distance calculation
         R = 6371  # Radius of the Earth in kilometers
         lat1, lon1 = math.radians(self.lat), math.radians(self.lon)
-        lat2, lon2 = math.radians(other_station.lat), math.radians(other_station.lon)
+        lat2, lon2 = math.radians(station.lat), math.radians(station.lon)
 
         dlat = lat2 - lat1
         dlon = lon2 - lon1
@@ -35,8 +36,20 @@ class Station:
             math.sin(dlat / 2) ** 2
             + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
         )
+        # TODO: add explanation for atan2 and sqrt functions
         c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
         return R * c
 
+    def __eq__(self, other):
+        if not isinstance(other, Station):
+            return NotImplemented
+        return self.station_id == other.station_id
+
+    def __hash__(self):
+        return hash(self.station_id)
+
+    def __repr__(self):
+        return f"Station({self.station_id}, {self.station_name})"
+
     def __str__(self):
-        return f"Station: {self.station_name} ({self.station_id})"
+        return f"Station({self.station_id}, {self.station_name})"
