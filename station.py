@@ -1,0 +1,42 @@
+import math
+
+
+class Station:
+    def __init__(
+        self,
+        station_id: str,
+        station_name: str,
+        interchange_lines: list,
+        zones: str,
+        lat: float,
+        lon: float,
+    ):
+        self.station_id = station_id
+        self.station_name = station_name
+        self.interchange_lines = interchange_lines
+        self.zones = zones
+        self.lat = lat
+        self.lon = lon
+
+    def is_interchange(self) -> bool:
+        """Check if the station is an interchange station."""
+
+    def distance_to(self, other_station) -> float:
+        """Calculate the distance to another station."""
+        # Using the haversine formula for distance calculation
+        R = 6371  # Radius of the Earth in kilometers
+        lat1, lon1 = math.radians(self.lat), math.radians(self.lon)
+        lat2, lon2 = math.radians(other_station.lat), math.radians(other_station.lon)
+
+        dlat = lat2 - lat1
+        dlon = lon2 - lon1
+
+        a = (
+            math.sin(dlat / 2) ** 2
+            + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+        )
+        c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+        return R * c
+
+    def __str__(self):
+        return f"Station: {self.station_name} ({self.station_id})"
