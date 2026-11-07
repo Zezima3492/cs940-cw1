@@ -1,5 +1,7 @@
 import math
 
+from exceptions import CoordinateError
+
 
 class Station:
     def __init__(
@@ -11,6 +13,17 @@ class Station:
         lat: float,
         lon: float,
     ):
+
+        if lat < -90 or lat > 90:
+            raise CoordinateError(
+                f"Latitude {lat} is out of bounds. Must be between -90 and 90."
+            )
+
+        if lon < -180 or lon > 180:
+            raise CoordinateError(
+                f"Longitude {lon} is out of bounds. Must be between -180 and 180."
+            )
+
         self.station_id = station_id
         self.station_name = station_name
         self.interchange_lines = interchange_lines
@@ -25,7 +38,7 @@ class Station:
     def distance_to(self, station) -> float:
         """Calculate the distance to another station."""
         # Using the haversine formula for distance calculation
-        R = 6371  # Radius of the Earth in kilometers
+        R = 6371  # radius of the Earth in kilometers
         lat1, lon1 = math.radians(self.lat), math.radians(self.lon)
         lat2, lon2 = math.radians(station.lat), math.radians(station.lon)
 
@@ -36,7 +49,7 @@ class Station:
             math.sin(dlat / 2) ** 2
             + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
         )
-        # TODO: add explanation for atan2 and sqrt functions
+        # math.atan2 returns the arc tangent of y/x in radians.
         c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
         return R * c
 
