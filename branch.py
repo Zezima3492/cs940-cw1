@@ -1,53 +1,78 @@
-class Branch:
-    def __init__(
-        self,
-        station_id: str,
-        station_name: str,
-        interchange_lines: list,
-        zones: str,
-        lat: float,
-        lon: float,
-    ):
-        self.station_id = station_id
-        self.station_name = station_name
-        self.interchange_lines = interchange_lines
-        self.zones = zones
-        self.lat = lat
-        self.lon = lon
+"""Branch model."""
 
-    def add_station(self, station_id: str) -> None:
-        """Add a station to the branch."""
-        self.stations.append(station_id)
+from exceptions import InvalidBranchError
+
+
+class Branch:
+    """Represents a branch of a line containing stations in travel order."""
+
+    def __init__(self, branch_id, next_branch_ids=None):
+
+        # validate branch ID
+        if not isinstance(branch_id, int):
+            raise InvalidBranchError("Invalid branch ID")
+
+        # set next branches
+        if next_branch_ids is None:
+            next_branch_ids = []
+
+        for branch in next_branch_ids:
+            if not isinstance(branch, int):
+                raise InvalidBranchError("Next branch IDs must be integers")
+
+        # initilize attributes
+        self.branch_id = branch_id
+        self.next_branch_ids = list(next_branch_ids)
+        self.stations = []
+
+    def add_station(self, station):
+        """Add a station to the end of the branch."""
+
+        if not isinstance(station, str) or not station:
+            raise InvalidBranchError("Invalid station ID")
+
+        self.stations.append(station)
 
     def station_edges(self):
-        """Return a list of edges between stations in the branch."""
+        """Return edges between consecutive stations."""
+
         edges = []
+
         for i in range(len(self.stations) - 1):
             edges.append((self.stations[i], self.stations[i + 1]))
+
         return edges
 
     def branch_edges(self):
-        """REturn a list of edges between branches in the branch."""
+        """Return edges connecting this branch to its next branches."""
+
         edges = []
-        for next_branch in self.next_branch_ids:
-            edges.append((self.branch_id, next_branch))
+
+        for branch in self.next_branch_ids:
+            edges.append((self.branch_id, branch))
+
         return edges
 
     def __iter__(self):
-        """Return an iterator over the stations in the branch."""
+        """Allow iteration over stations."""
         return iter(self.stations)
 
     def __len__(self):
-        """Return the number of stations in the branch."""
+        """Return the number of stations."""
         return len(self.stations)
 
-    def __contains__(self, station_id: str) -> bool:
-        """Check if a station is in the branch."""
-        return any(station_id == station for station in self.stations)
+    def __contains__(self, station):
+        """Check if a station belongs to this branch."""
+        return station in self.stations
 
-    def __getitem__(self, index: int) -> str:
-        """Return the station at the given index."""
+    def __getitem__(self, index):
+        """Get a station using its index."""
         return self.stations[index]
 
     def __repr__(self):
-        return f"Branch (branch_id={self.branch_id}, stations={self.stations}, next_branch_ids={self.next_branch_ids})"
+        """Return a readable representation of the branch."""
+        return (
+            f"Branch(branch_id={self.branch_id}, "
+            f"next_branch_ids={self.next_branch_ids}, "
+            f"stations={self.stations})"
+        )
